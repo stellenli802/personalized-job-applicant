@@ -1,0 +1,36 @@
+[project]
+name = "job-application-agent"
+version = "0.1.0"
+description = "Human-in-the-loop job application preparation agent"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.34,<1",
+  "pydantic>=2.10,<3",
+  "httpx>=0.28,<1",
+  "beautifulsoup4>=4.12,<5",
+  "openai>=1.70,<3",
+  "python-docx>=1.1,<2",
+  "pypdf>=5.4,<7",
+  "python-multipart>=0.0.20,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3,<9",
+  "pytest-asyncio>=0.25,<1",
+  "ruff>=0.11,<1",
+]
+browser = [
+  "playwright>=1.51,<2",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100

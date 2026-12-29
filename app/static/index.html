@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Job Application Agent</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f4f7fb;
+      font-synthesis: none;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #dfe5ef;
+      --surface: #ffffff;
+      --surface-soft: #f8faff;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --teal: #0f9f8f;
+      --danger: #b42318;
+      --shadow: 0 16px 38px rgba(30, 42, 68, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-height: 100vh; background: #f4f7fb; }
+    a { color: var(--primary-dark); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h1 { max-width: 720px; margin-bottom: 14px; font-size: clamp(2.1rem, 5vw, 3.55rem); line-height: 1.04; letter-spacing: -.045em; }
+    h2 { margin-bottom: 8px; font-size: 1.6rem; letter-spacing: -.025em; }
+    h3 { margin-bottom: 6px; }
+    .app-shell { max-width: 1180px; margin: 0 auto; padding: 26px 24px 90px; }
+    .app-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; background: var(--ink); color: white; font-weight: 800; letter-spacing: -.04em; }
+    .brand-name { margin: 0; font-size: 1rem; font-weight: 800; }
+    .brand-subtitle { margin: 2px 0 0; color: var(--muted); font-size: .82rem; }
+    .main-nav { position: sticky; top: 12px; z-index: 10; display: flex; align-items: center; gap: 6px; width: fit-content; margin: 0 auto 44px; padding: 7px; border: 1px solid rgba(223, 229, 239, .9); border-radius: 999px; background: rgba(255, 255, 255, .9); box-shadow: 0 10px 28px rgba(30, 42, 68, .08); backdrop-filter: blur(12px); }
+    .main-nav a { padding: 9px 14px; border-radius: 999px; color: #475467; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .main-nav a:hover { background: #eef2ff; color: var(--primary-dark); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr); gap: 28px; align-items: stretch; margin-bottom: 20px; }
+    .hero-copy, .workflow-card { border-radius: 24px; box-shadow: var(--shadow); }
+    .hero-copy { padding: clamp(28px, 5vw, 54px); background: linear-gradient(135deg, #18213a 0%, #242d51 58%, #343477 100%); color: white; overflow: hidden; position: relative; }
+    .hero-copy::after { content: ""; position: absolute; right: -85px; bottom: -100px; width: 260px; height: 260px; border-radius: 50%; background: rgba(122, 118, 255, .2); }
+    .hero-copy p { position: relative; z-index: 1; max-width: 640px; margin-bottom: 0; color: #d9def0; font-size: 1.05rem; line-height: 1.65; }
+    .eyebrow { margin-bottom: 12px; color: #a8a4ff; font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .workflow-card { padding: 28px; border: 1px solid #e4e8f1; background: var(--surface); }
+    .workflow-card h2 { font-size: 1.05rem; }
+    .workflow-step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 14px 0; border-bottom: 1px solid #edf0f5; }
+    .workflow-step:last-child { border-bottom: 0; padding-bottom: 0; }
+    .step-number { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: #eef2ff; color: var(--primary); font-weight: 800; }
+    .workflow-step strong { display: block; margin-bottom: 3px; }
+    .workflow-step span { color: var(--muted); font-size: .88rem; line-height: 1.4; }
+    .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 20px 0 54px; }
+    .stat-card { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 8px 24px rgba(30, 42, 68, .045); }
+    .stat-card strong { display: block; margin-bottom: 4px; font-size: 1.65rem; line-height: 1; }
+    .stat-card span { color: var(--muted); font-size: .84rem; font-weight: 650; }
+    .section-block { scroll-margin-top: 88px; margin: 0 0 58px; }
+    .section-heading { display: flex; justify-content: space-between; gap: 22px; align-items: end; margin-bottom: 18px; }
+    .section-heading p { max-width: 620px; margin-bottom: 0; color: var(--muted); line-height: 1.55; }
+    .settings-stack { display: grid; gap: 12px; }
+    details.settings-panel, details.route-panel { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 8px 24px rgba(30, 42, 68, .04); overflow: hidden; }
+    details.settings-panel > summary, details.route-panel > summary { cursor: pointer; list-style: none; }
+    details.settings-panel > summary::-webkit-details-marker, details.route-panel > summary::-webkit-details-marker { display: none; }
+    details.settings-panel > summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 22px; }
+    details.settings-panel > summary::after { content: "+"; color: var(--primary); font-size: 1.45rem; font-weight: 500; }
+    details.settings-panel[open] > summary::after { content: "–"; }
+    .summary-copy strong { display: block; margin-bottom: 4px; font-size: 1rem; }
+    .summary-copy span { color: var(--muted); font-size: .88rem; }
+    .settings-content { padding: 4px 22px 24px; border-top: 1px solid #edf0f5; }
+    form { margin: 0; }
+    label { display: block; margin-top: 14px; color: #344054; font-size: .88rem; font-weight: 700; }
+    input, textarea, select, button { font: inherit; }
+    input, textarea, select { width: 100%; margin-top: 7px; padding: 11px 12px; border: 1px solid #d3d9e5; border-radius: 10px; background: #fff; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; }
+    input:focus, textarea:focus, select:focus { border-color: #8b85ee; box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); }
+    textarea { min-height: 116px; resize: vertical; line-height: 1.5; }
+    button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; margin-top: 14px; padding: 10px 15px; border: 1px solid transparent; border-radius: 10px; background: var(--primary); color: white; cursor: pointer; font-weight: 750; text-decoration: none; transition: transform .12s, background .12s, border-color .12s; }
+    button:hover, .button:hover { transform: translateY(-1px); background: var(--primary-dark); }
+    button.secondary, .button.secondary { border-color: #d7dce7; background: #fff; color: #344054; }
+    button.secondary:hover, .button.secondary:hover { background: #f6f7fb; }
+    button.ghost, .button.ghost { background: transparent; color: #475467; }
+    button.ghost:hover, .button.ghost:hover { background: #eef2ff; color: var(--primary-dark); }
+    button.danger { border-color: #fecdca; background: #fff; color: var(--danger); }
+    button.danger:hover { background: #fff1f0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .badge { display: inline-flex; align-items: center; width: fit-content; border: 1px solid #dce1ea; border-radius: 999px; padding: 5px 9px; background: #f8fafc; color: #475467; font-size: .76rem; font-weight: 700; text-transform: capitalize; }
+    .badge.strong_match, .badge.approved, .badge.review_ready { border-color: #a6f4c5; background: #ecfdf3; color: #067647; }
+    .badge.potential_match, .badge.selected { border-color: #b2ddff; background: #eff8ff; color: #175cd3; }
+    .badge.apply { border-color: #b2ddff; background: #eff8ff; color: #175cd3; }
+    .badge.pass { border-color: #fecdca; background: #fef3f2; color: #b42318; }
+    .badge.excluded, .badge.low_match, .badge.rejected, .badge.failed { border-color: #fecdca; background: #fef3f2; color: #b42318; }
+    .muted { color: var(--muted); }
+    .error { color: #b42318; white-space: pre-wrap; }
+    .success { color: #067647; }
+    .compact { margin: 10px 0; padding: 14px; border: 1px solid #e5e9f1; border-radius: 12px; background: #fbfcfe; }
+    .compact strong { display: block; margin-top: 9px; }
+    .compact p:last-child { margin-bottom: 0; }
+    .add-job-layout { display: grid; grid-template-columns: minmax(250px, .65fr) minmax(0, 1.35fr); gap: 22px; align-items: start; }
+    .add-job-copy { position: sticky; top: 88px; padding: 26px; border-radius: 20px; background: #e9fbf7; }
+    .add-job-copy .eyebrow { color: #08796d; }
+    .add-job-copy ul { margin: 20px 0 0; padding-left: 19px; color: #3f5c58; line-height: 1.75; }
+    .form-panel { padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
+    .application-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin-bottom: 18px; }
+    .toolbar-fields { display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(140px, .8fr); gap: 10px; width: min(440px, 100%); }
+    .toolbar-fields label { margin: 0; }
+    .job-card { margin: 0 0 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 12px 30px rgba(30, 42, 68, .055); overflow: hidden; }
+    .job-card-top { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: 18px; align-items: start; padding: 24px 24px 18px; }
+    .score-block { display: grid; width: 72px; height: 72px; place-items: center; align-content: center; border: 5px solid #d8d7ff; border-radius: 50%; background: #f7f7ff; color: var(--primary-dark); }
+    .score-block strong { font-size: 1.2rem; line-height: 1; }
+    .score-block span { margin-top: 2px; color: var(--muted); font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+    .job-title .eyebrow { margin-bottom: 6px; color: var(--primary); }
+    .job-title h3 { font-size: 1.25rem; }
+    .job-title p { margin-bottom: 0; }
+    .job-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 260px; }
+    .job-card-body { padding: 0 24px 22px 124px; }
+    .job-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 17px; color: var(--muted); font-size: .85rem; }
+    .job-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .job-actions button, .job-actions .button { margin-top: 0; }
+    details.route-panel { margin-top: 18px; border-radius: 12px; box-shadow: none; }
+    details.route-panel > summary { padding: 13px 15px; color: #475467; font-size: .86rem; font-weight: 750; }
+    details.route-panel > summary::after { content: "⌄"; float: right; }
+    .route-content { padding: 0 15px 15px; border-top: 1px solid #edf0f5; }
+    .panel { margin: 16px 0 0; padding: 17px; border: 1px solid #dce3ee; border-radius: 13px; background: var(--surface-soft); }
+    .panel h4 { margin-bottom: 8px; }
+    .card-footer { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-top: 20px; padding-top: 17px; border-top: 1px solid #edf0f5; }
+    .card-footer label { width: min(260px, 100%); margin: 0; }
+    .card-footer button { margin: 0; }
+    .empty-state { padding: 46px 24px; border: 1px dashed #cdd5df; border-radius: 18px; background: #fbfcfe; text-align: center; color: var(--muted); }
+    .future-note { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; color: #475467; font-size: .86rem; font-weight: 650; }
+    .future-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(15, 159, 143, .12); }
+    .app-header .button { margin-top: 0; }
+    .review-queue { padding: 28px; border: 1px solid #d9ddff; border-radius: 22px; background: linear-gradient(135deg, #f8f7ff 0%, #fff 56%); box-shadow: var(--shadow); }
+    .queue-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .queue-score { display: grid; width: 92px; height: 92px; place-items: center; align-content: center; border: 7px solid #cbc9ff; border-radius: 50%; background: #fff; color: var(--primary-dark); }
+    .queue-score strong { font-size: 1.55rem; line-height: 1; }
+    .queue-score span { margin-top: 3px; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .queue-topline { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+    .queue-topline .eyebrow { margin-bottom: 6px; color: var(--primary); }
+    .queue-topline h3 { margin-bottom: 5px; font-size: 1.4rem; }
+    .queue-progress { flex: 0 0 auto; margin: 0; color: var(--muted); font-size: .82rem; font-weight: 750; }
+    .queue-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 16px 0; color: #475467; font-size: .9rem; }
+    .queue-insights { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .queue-insight { padding: 13px 14px; border: 1px solid #e3e6fa; border-radius: 12px; background: rgba(255, 255, 255, .78); }
+    .queue-insight strong { display: block; margin-bottom: 5px; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+    .queue-insight p, .queue-insight ul { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    .queue-insight ul { padding-left: 18px; }
+    .queue-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .queue-actions button, .queue-actions .button { margin-top: 0; }
+    .queue-detail { margin-top: 16px; border: 1px solid #e3e6fa; border-radius: 12px; background: #fff; overflow: hidden; }
+    .queue-detail summary { padding: 13px 14px; color: #475467; cursor: pointer; font-size: .88rem; font-weight: 750; }
+    .queue-description { margin: 0; padding: 0 14px 14px; border-top: 1px solid #edf0f5; color: #475467; font-size: .88rem; line-height: 1.6; white-space: pre-wrap; }
+    .queue-undo { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; padding: 12px 14px; border: 1px solid #fecdca; border-radius: 12px; background: #fff8f7; color: #8f2d23; font-size: .9rem; }
+    .queue-undo button { min-height: 34px; margin: 0; padding: 6px 10px; }
+    @media (max-width: 860px) {
+      .hero, .add-job-layout { grid-template-columns: 1fr; }
+      .add-job-copy { position: static; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+      .job-card-top { grid-template-columns: 72px minmax(0, 1fr); }
+      .job-badges { grid-column: 2; justify-content: flex-start; }
+      .job-card-body { padding-left: 24px; }
+      .application-toolbar { align-items: stretch; flex-direction: column; }
+      .queue-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .app-shell { padding: 18px 14px 70px; }
+      .app-header { align-items: flex-start; }
+      .brand-subtitle { display: none; }
+      .main-nav { top: 7px; width: 100%; overflow-x: auto; justify-content: flex-start; margin-bottom: 28px; }
+      .main-nav a { white-space: nowrap; }
+      .hero-copy { padding: 30px 24px; }
+      .stats-grid, .grid, .grid-3, .toolbar-fields { grid-template-columns: 1fr; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .job-card-top { grid-template-columns: 1fr; }
+      .score-block { width: auto; height: auto; display: flex; justify-content: flex-start; gap: 5px; padding: 8px 11px; border-width: 1px; border-radius: 999px; place-items: initial; }
+      .score-block span { margin-top: 0; }
+      .job-badges { grid-column: auto; }
+      .job-card-body { padding: 0 18px 20px; }
+      .card-footer { align-items: stretch; flex-direction: column; }
+      .card-footer label { width: 100%; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .queue-insights { grid-template-columns: 1fr; }
+      .queue-topline { align-items: start; flex-direction: column; }
+      .queue-score { width: auto; height: auto; display: flex; justify-content: flex-start; gap: 5px; padding: 8px 11px; border-width: 1px; border-radius: 999px; }
+      .queue-score span { margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">JA</div>
+      <div>
+        <p class="brand-name">Job Application Agent</p>
+        <p class="brand-subtitle">Truthful, tailored, and always reviewed by you</p>
+      </div>
+    </div>
+    <a class="button" href="#add-job">+ Add a job</a>
+  </header>
+
+  <nav class="main-nav" aria-label="Primary navigation">
+    <a href="#overview">Overview</a>
+    <a href="#review-queue-section">Review queue</a>
+    <a href="#search-setup">Search setup</a>
+    <a href="#add-job">Add job</a>
+    <a href="#applications-section">Applications</a>
+  </nav>
+
+  <main>
+    <section id="overview" class="hero section-block">
+      <div class="hero-copy">
+        <p class="eyebrow">Your job search, organized</p>
+        <h1>Focus on the decision. Let the busywork happen around it.</h1>
+        <p>
+          Screen roles against your hard filters, tailor from verified experience, and keep
+          every application behind a final review step.
+        </p>
+      </div>
+      <aside class="workflow-card" aria-label="Application workflow">
+        <p class="eyebrow">Built for your workflow</p>
+        <h2>From match to application</h2>
+        <div class="workflow-step">
+          <span class="step-number">1</span>
+          <div><strong>Review the match</strong><span>See fit, location, salary, and hard-filter results.</span></div>
+        </div>
+        <div class="workflow-step">
+          <span class="step-number">2</span>
+          <div><strong>Prepare the application</strong><span>Generate a role-specific resume and answer draft.</span></div>
+        </div>
+        <div class="workflow-step">
+          <span class="step-number">3</span>
+          <div><strong>You approve</strong><span>Nothing gets submitted without your review.</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="stats-grid" aria-label="Dashboard summary">
+      <article class="stat-card"><strong id="applications-count">—</strong><span>Saved jobs</span></article>
+      <article class="stat-card"><strong id="queue-count">—</strong><span>Awaiting decision</span></article>
+      <article class="stat-card"><strong id="review-ready-count">—</strong><span>Review ready</span></article>
+      <article class="stat-card"><strong id="facts-count">—</strong><span>Verified facts</span></article>
+      <article class="stat-card"><strong id="resumes-count">—</strong><span>Resume templates</span></article>
+    </section>
+
+    <section id="review-queue-section" class="section-block">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Make the call</p>
+          <h2>Review queue</h2>
+        </div>
+        <p>Only newly discovered jobs that pass your hard filters appear here. Choose Apply to move a role into preparation, or Pass to set it aside.</p>
+      </div>
+      <div id="review-queue" class="review-queue" aria-live="polite">Loading review queue…</div>
+    </section>
+
+    <section id="search-setup" class="section-block">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Set your guardrails</p>
+          <h2>Search and candidate setup</h2>
+        </div>
+        <p>These settings control which jobs pass screening and what information may be used in an application.</p>
+      </div>
+
+      <div class="settings-stack">
+      <details id="preferences" class="settings-panel" open>
+        <summary><span class="summary-copy"><strong>Search preferences</strong><span>Titles, locations, salary, experience, and keywords</span></span></summary>
+        <div class="settings-content">
+    <form id="preferences-form">
+      <div class="grid">
+        <label>Target titles
+          <input id="target-titles" placeholder="Data Scientist, ML Engineer" />
+        </label>
+        <label>Locations
+          <input id="locations" placeholder="New York City, Boston, Washington DC, San Francisco Bay Area" />
+        </label>
+        <label>Minimum base salary
+          <input id="minimum-salary" type="number" min="0" step="1000" />
+        </label>
+        <label>Maximum required experience (years)
+          <input id="maximum-experience" type="number" min="0" max="50" value="2" />
+        </label>
+        <label>Workplace modes
+          <select id="workplace-modes" multiple size="3">
+            <option value="remote">Remote</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="onsite">Onsite</option>
+          </select>
+        </label>
+        <label>Required keywords
+          <input id="include-keywords" placeholder="Python, forecasting" />
+        </label>
+        <label>Excluded keywords
+          <input id="exclude-keywords" placeholder="commission only, unpaid" />
+        </label>
+        <label>Maximum posting age (days)
+          <input id="posting-age" type="number" min="1" max="365" value="14" />
+        </label>
+        <label>Salary disclosure
+          <select id="require-salary">
+            <option value="false">May be undisclosed</option>
+            <option value="true">Must be disclosed</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit">Save preferences</button>
+      <span id="preferences-status"></span>
+    </form>
+        </div>
+      </details>
+
+      <details id="profile" class="settings-panel">
+        <summary><span class="summary-copy"><strong>Applicant profile</strong><span>Contact details, authorization, and relocation</span></span></summary>
+        <div class="settings-content">
+    <form id="profile-form">
+      <p class="muted">Only save details you want available for application drafts.</p>
+      <div class="grid">
+        <label>Full name<input id="full-name" autocomplete="name" /></label>
+        <label>Preferred name<input id="preferred-name" /></label>
+        <label>Email<input id="email" type="email" autocomplete="email" /></label>
+        <label>Phone<input id="phone" autocomplete="tel" /></label>
+        <label>City<input id="city" /></label>
+        <label>State / region<input id="region" /></label>
+        <label>Country<input id="country" /></label>
+        <label>Postal code<input id="postal-code" /></label>
+        <label>LinkedIn URL<input id="linkedin-url" type="url" /></label>
+        <label>Portfolio URL<input id="portfolio-url" type="url" /></label>
+        <label>Work authorization<input id="work-authorization" /></label>
+        <label>Requires sponsorship
+          <select id="requires-sponsorship">
+            <option value="">Not specified</option>
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </label>
+        <label>Willing to relocate
+          <select id="willing-to-relocate">
+            <option value="">Not specified</option>
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit">Save applicant profile</button>
+      <span id="profile-status"></span>
+    </form>
+        </div>
+      </details>
+
+      <details id="facts" class="settings-panel">
+        <summary><span class="summary-copy"><strong>Verified facts</strong><span>Your approved experience, metrics, education, and skills</span></span></summary>
+        <div class="settings-content">
+    <form id="fact-form">
+      <h3>Add a verified fact</h3>
+      <p class="muted">Tailored resumes and answers may use these facts, but may not invent new ones.</p>
+      <div class="grid">
+        <label>Category
+          <select id="fact-category">
+            <option value="employment">Employment</option>
+            <option value="education">Education</option>
+            <option value="skill">Skill</option>
+            <option value="metric">Metric</option>
+            <option value="project">Project</option>
+            <option value="certification">Certification</option>
+            <option value="eligibility">Eligibility</option>
+            <option value="personal">Personal</option>
+          </select>
+        </label>
+        <label>Label<input id="fact-label" required placeholder="Forecasting accuracy" /></label>
+      </div>
+      <label>Fact<textarea id="fact-value" required></textarea></label>
+      <label>Verification source<input id="fact-source" required placeholder="Resume.pdf, page 1; confirmed by user" /></label>
+      <button type="submit">Add verified fact</button>
+      <p id="fact-error" class="error"></p>
+    </form>
+    <div id="facts-list" class="muted">Loading…</div>
+        </div>
+      </details>
+
+      <details id="answers" class="settings-panel">
+        <summary><span class="summary-copy"><strong>Approved answers</strong><span>Reusable responses you have already reviewed</span></span></summary>
+        <div class="settings-content">
+    <form id="answer-form">
+      <h3>Add an approved reusable answer</h3>
+      <label>Question<input id="approved-question" required /></label>
+      <label>Approved answer<textarea id="approved-answer" required></textarea></label>
+      <div class="grid">
+        <label>Source fact IDs
+          <input id="answer-fact-ids" placeholder="Comma-separated; optional" />
+        </label>
+        <label>Source note<input id="answer-source-note" value="User approved" required /></label>
+      </div>
+      <label><input id="answer-sensitive" type="checkbox" style="width:auto" /> Sensitive answer</label>
+      <button type="submit">Add approved answer</button>
+      <p id="answer-error" class="error"></p>
+    </form>
+    <div id="answers-list" class="muted">Loading…</div>
+        </div>
+      </details>
+
+      <details id="resumes" class="settings-panel">
+        <summary><span class="summary-copy"><strong>Resume templates</strong><span>Source resumes and their approved formatting</span></span></summary>
+        <div class="settings-content">
+    <form id="resume-form">
+      <h3>Ingest an existing resume</h3>
+      <p class="muted">
+        The source file is never overwritten. Extracted facts remain pending until you approve
+        them, and tailored copies are saved as separate artifacts.
+      </p>
+      <label>Name<input id="resume-name" required placeholder="Machine learning resume" /></label>
+      <label>Local source path<input id="resume-source-path" required /></label>
+      <label>Notes<textarea id="resume-notes"></textarea></label>
+      <label>
+        <input id="resume-template-approved" type="checkbox" style="width:auto" />
+        Approve this file as a formatting template
+      </label>
+      <p class="muted">
+        Approved templates must already be one page and use unchanged, all-caps,
+        Times New Roman 13 pt bold section headers.
+      </p>
+      <button type="submit">Ingest resume</button>
+      <p id="resume-error" class="error"></p>
+    </form>
+    <div id="resumes-list" class="muted">Loading…</div>
+        </div>
+      </details>
+      </div>
+    </section>
+
+    <section id="add-job" class="section-block">
+      <div class="add-job-layout">
+        <div class="add-job-copy">
+          <p class="eyebrow">Add to your pipeline</p>
+          <h2>Analyze a new role</h2>
+          <p>Paste a LinkedIn or direct posting and the agent will score it against your current rules.</p>
+          <ul>
+            <li>Hard filters are checked first</li>
+            <li>External ATS links are detected</li>
+            <li>You stay in control of every application</li>
+          </ul>
+        </div>
+  <form id="ingest-form" class="form-panel">
+    <h3>Add a LinkedIn or direct job</h3>
+    <p class="muted">For LinkedIn, paste the complete description because this app does not scrape LinkedIn.</p>
+    <label>LinkedIn or direct job URL
+      <input id="url" type="url" required placeholder="https://www.linkedin.com/jobs/view/..." />
+    </label>
+    <div class="grid">
+      <label>Application route
+        <select id="application-route">
+          <option value="unknown">Not checked yet</option>
+          <option value="linkedin_easy_apply">LinkedIn Easy Apply</option>
+          <option value="external_ats">External company application</option>
+        </select>
+      </label>
+      <label>External application URL <span class="muted">(if available)</span>
+        <input id="external-application-url" type="url" placeholder="https://boards.greenhouse.io/..." />
+      </label>
+    </div>
+    <label>Job description <span class="muted">(required for LinkedIn)</span>
+      <textarea id="page-text" placeholder="Paste the complete LinkedIn job description."></textarea>
+    </label>
+    <button type="submit">Analyze job</button>
+    <p id="form-error" class="error"></p>
+  </form>
+      </div>
+    </section>
+
+  <section id="applications-section" class="section-block">
+    <div class="application-toolbar">
+      <div>
+        <p class="eyebrow">Your pipeline</p>
+        <h2>Applications</h2>
+        <p class="future-note"><span class="future-dot"></span>Structured for the future swipe-style review queue</p>
+      </div>
+      <div class="toolbar-fields">
+        <label>Search jobs
+          <input id="application-search" type="search" placeholder="Title, company, or location" oninput="renderApplications()" />
+        </label>
+        <label>Workflow state
+          <select id="application-state-filter" onchange="renderApplications()">
+            <option value="">All states</option>
+            <option value="discovered">Discovered</option>
+            <option value="selected">Selected</option>
+            <option value="review_ready">Review ready</option>
+            <option value="approved">Approved</option>
+            <option value="submitted">Submitted</option>
+            <option value="rejected">Rejected</option>
+            <option value="failed">Failed</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="applications" class="muted">Loading…</div>
+  </section>
+  </main>
+</div>
+
+<script>
+const stateOptions = [
+  "discovered", "selected", "application_opened", "filled", "needs_user_input",
+  "review_ready", "approved", "submitted", "confirmed", "rejected", "failed"
+];
+let cachedApplications = [];
+let cachedRankingById = new Map();
+let cachedReviewQueue = [];
+let lastPassedJob = null;
+
+function formatLabel(value) {
+  return String(value || "").replaceAll("_", " ");
+}
+
+function splitList(value) {
+  return value.split(",").map(item => item.trim()).filter(Boolean);
+}
+
+function nullableBoolean(value) {
+  if (value === "") return null;
+  return value === "true";
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {headers: {"Content-Type": "application/json"}, ...options});
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.detail || `Request failed: ${response.status}`);
+  return body;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>'"]/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+  }[char]));
+}
+
+function renderList(items) {
+  if (!items?.length) return "";
+  return `<ul>${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+}
+
+function renderQueueList(items, emptyMessage) {
+  if (!items?.length) return `<p>${escapeHtml(emptyMessage)}</p>`;
+  return `<ul>${items.slice(0, 4).map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+}
+
+async function loadPreferences() {
+  const data = await api("/api/preferences");
+  document.getElementById("target-titles").value = data.target_titles.join(", ");
+  document.getElementById("locations").value = data.locations.join(", ");
+  document.getElementById("minimum-salary").value = data.minimum_base_salary ?? "";
+  document.getElementById("maximum-experience").value =
+    data.maximum_required_experience_years ?? "";
+  document.getElementById("include-keywords").value = data.include_keywords.join(", ");
+  document.getElementById("exclude-keywords").value = data.exclude_keywords.join(", ");
+  document.getElementById("posting-age").value = data.maximum_posting_age_days;
+  document.getElementById("require-salary").value = String(data.require_salary_disclosed);
+  const selectedModes = new Set(data.workplace_modes);
+  for (const option of document.getElementById("workplace-modes").options) {
+    option.selected = selectedModes.has(option.value);
+  }
+}
+
+async function loadProfile() {
+  const profile = await api("/api/profile");
+  const fields = {
+    "full-name": "full_name", "preferred-name": "preferred_name", email: "email",
+    phone: "phone", city: "city", region: "region", country: "country",
+    "postal-code": "postal_code", "linkedin-url": "linkedin_url",
+    "portfolio-url": "portfolio_url", "work-authorization": "work_authorization"
+  };
+  for (const [elementId, property] of Object.entries(fields)) {
+    document.getElementById(elementId).value = profile[property] ?? "";
+  }
+  document.getElementById("requires-sponsorship").value =
+    profile.requires_sponsorship === null ? "" : String(profile.requires_sponsorship);
+  document.getElementById("willing-to-relocate").value =
+    profile.willing_to_relocate === null ? "" : String(profile.willing_to_relocate);
+}
+
+async function loadFacts() {
+  const root = document.getElementById("facts-list");
+  const facts = await api("/api/facts");
+  document.getElementById("facts-count").textContent =
+    facts.filter(fact => fact.active && fact.verified).length;
+  root.innerHTML = facts.length ? facts.map(fact => `
+    <article class="compact">
+      <span class="badge">${escapeHtml(fact.category)}</span>
+      <span class="badge">${!fact.active ? "rejected" : fact.verified ? "verified" : "pending"}</span>
+      <strong>${escapeHtml(fact.label)}</strong>
+      <p>${escapeHtml(fact.value)}</p>
+      <p class="muted">Source: ${escapeHtml(fact.source)} · ID: ${escapeHtml(fact.id)}</p>
+      ${fact.active && !fact.verified ? `
+        <button type="button" onclick="reviewFact('${fact.id}', true, true)">Approve fact</button>
+        <button type="button" onclick="reviewFact('${fact.id}', false, false)">Reject fact</button>
+      ` : ""}
+    </article>
+  `).join("") : '<p class="muted">No verified facts yet.</p>';
+}
+
+async function reviewFact(id, verified, active) {
+  try {
+    await api(`/api/facts/${id}/review`, {
+      method: "POST",
+      body: JSON.stringify({verified, active})
+    });
+    await Promise.all([loadFacts(), loadResumes()]);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function loadApprovedAnswers() {
+  const root = document.getElementById("answers-list");
+  const answers = await api("/api/approved-answers");
+  root.innerHTML = answers.length ? answers.map(answer => `
+    <article class="compact">
+      ${answer.sensitive ? '<span class="badge">sensitive</span>' : ""}
+      <strong>${escapeHtml(answer.question)}</strong>
+      <p>${escapeHtml(answer.answer)}</p>
+      <p class="muted">Source: ${escapeHtml(answer.source_note)}</p>
+    </article>
+  `).join("") : '<p class="muted">No approved answers yet.</p>';
+}
+
+async function loadResumes() {
+  const root = document.getElementById("resumes-list");
+  const resumes = await api("/api/resumes");
+  document.getElementById("resumes-count").textContent =
+    resumes.filter(resume => resume.active).length;
+  root.innerHTML = resumes.length ? resumes.map(resume => `
+    <article class="compact">
+      <span class="badge">${escapeHtml(resume.file_type)}</span>
+      ${resume.template_approved ? '<span class="badge">approved template</span>' : ""}
+      <span class="badge">${resume.page_count ? `${resume.page_count} page(s)` : "page count unavailable"}</span>
+      <strong>${escapeHtml(resume.name)}</strong>
+      <p>${escapeHtml(resume.source_path)}</p>
+      <p class="muted">
+        ${resume.fact_ids.length} linked fact(s) ·
+        ${resume.section_headers.map(escapeHtml).join(" · ")} · ID: ${escapeHtml(resume.id)}
+      </p>
+      ${resume.fact_ids.length ? `
+        <button type="button" onclick="reviewResumeFacts('${resume.id}', true, true)">
+          Approve all linked facts
+        </button>
+        <button type="button" onclick="reviewResumeFacts('${resume.id}', false, false)">
+          Reject all linked facts
+        </button>
+      ` : ""}
+    </article>
+  `).join("") : '<p class="muted">No resumes registered yet.</p>';
+}
+
+async function reviewResumeFacts(id, verified, active) {
+  if (verified && !window.confirm("Approve every extracted fact linked to this resume?")) return;
+  try {
+    await api(`/api/resumes/${id}/facts/review`, {
+      method: "POST",
+      body: JSON.stringify({verified, active})
+    });
+    await Promise.all([loadFacts(), loadResumes()]);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function transition(id, select) {
+  try {
+    await api(`/api/applications/${id}/transition`, {
+      method: "POST",
+      body: JSON.stringify({target_state: select.value, reason: "Dashboard action"})
+    });
+    await Promise.all([loadApplications(), loadReviewQueue()]);
+  } catch (error) {
+    alert(error.message);
+    await Promise.all([loadApplications(), loadReviewQueue()]);
+  }
+}
+
+async function loadReviewQueue() {
+  const root = document.getElementById("review-queue");
+  try {
+    cachedReviewQueue = await api("/api/review-queue");
+    document.getElementById("queue-count").textContent = cachedReviewQueue.length;
+    renderReviewQueue();
+  } catch (error) {
+    root.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function renderReviewQueue() {
+  const root = document.getElementById("review-queue");
+  const undo = lastPassedJob ? `
+    <div class="queue-undo">
+      <span>Passed on <strong>${escapeHtml(lastPassedJob.title)}</strong>.</span>
+      <button type="button" class="secondary" onclick="undoPass('${lastPassedJob.id}')">Undo</button>
+    </div>
+  ` : "";
+  if (!cachedReviewQueue.length) {
+    root.innerHTML = `${undo}<div class="empty-state"><strong>Nothing needs a decision right now.</strong><br />Add a job or refresh a posting to check it against your hard filters.</div>`;
+    return;
+  }
+  const record = cachedReviewQueue[0];
+  const fit = record.fit_analysis || {};
+  const score = fit.score ?? 0;
+  root.innerHTML = `
+    ${undo}
+    <article class="queue-card">
+      <div class="queue-score"><strong>${score}%</strong><span>fit</span></div>
+      <div>
+        <div class="queue-topline">
+          <div>
+            <p class="eyebrow">${escapeHtml(record.job.company || "Company not extracted")}</p>
+            <h3>${escapeHtml(record.job.title || "Untitled posting")}</h3>
+            <p class="muted">${escapeHtml(record.job.location || "Location not extracted")}</p>
+          </div>
+          <p class="queue-progress">1 of ${cachedReviewQueue.length} awaiting a decision</p>
+        </div>
+        <div class="queue-meta">
+          <span>Route: ${escapeHtml(formatLabel(record.job.application_route))}</span>
+          <span>System: ${escapeHtml(formatLabel(record.job.ats))}</span>
+          ${record.job.salary ? `<span>Salary: ${escapeHtml(record.job.salary)}</span>` : ""}
+        </div>
+        <div class="queue-insights">
+          <div class="queue-insight">
+            <strong>Matches</strong>
+            ${renderQueueList(fit.matched_preferences, "No preference matches were extracted.")}
+          </div>
+          <div class="queue-insight">
+            <strong>Watch for</strong>
+            ${renderQueueList([...(fit.explanation || []), ...(fit.missing_information || [])], "No issues found from the available posting data.")}
+          </div>
+        </div>
+        <div class="queue-actions">
+          <button type="button" class="danger" onclick="decideFromQueue('${record.id}', 'pass')">Pass</button>
+          <button type="button" onclick="decideFromQueue('${record.id}', 'apply')">Choose Apply</button>
+          <a class="button ghost" href="${escapeHtml(record.job.source_url)}" target="_blank" rel="noreferrer">Open posting ↗</a>
+        </div>
+        <details class="queue-detail">
+          <summary>Read the extracted job description</summary>
+          <p class="queue-description">${escapeHtml(record.job.description || "A full job description was not extracted.")}</p>
+        </details>
+      </div>
+    </article>
+  `;
+}
+
+async function decideFromQueue(id, decision) {
+  const record = cachedReviewQueue.find(item => item.id === id);
+  try {
+    await api(`/api/applications/${id}/decision`, {
+      method: "PUT",
+      body: JSON.stringify({decision})
+    });
+    lastPassedJob = decision === "pass" && record ? {
+      id: record.id,
+      title: record.job.title || "this job"
+    } : null;
+    await Promise.all([loadReviewQueue(), loadApplications()]);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function undoPass(id) {
+  try {
+    await api(`/api/applications/${id}/decision`, {
+      method: "PUT",
+      body: JSON.stringify({decision: "pending"})
+    });
+    lastPassedJob = null;
+    await Promise.all([loadReviewQueue(), loadApplications()]);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function loadApplications() {
+  const root = document.getElementById("applications");
+  try {
+    const [records, ranking] = await Promise.all([
+      api("/api/applications"),
+      api("/api/ranking")
+    ]);
+    cachedRankingById = new Map(ranking.map(item => [item.application_id, item]));
+    records.sort((left, right) =>
+      (cachedRankingById.get(right.id)?.score ?? -1) -
+      (cachedRankingById.get(left.id)?.score ?? -1)
+    );
+    cachedApplications = records;
+    document.getElementById("applications-count").textContent = records.length;
+    document.getElementById("review-ready-count").textContent =
+      records.filter(record =>
+        ["review_ready", "approved"].includes(record.state) || record.tailored_resume?.review_ready
+      ).length;
+    renderApplications();
+  } catch (error) {
+    root.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function renderApplications() {
+  const root = document.getElementById("applications");
+  const query = document.getElementById("application-search").value.trim().toLowerCase();
+  const stateFilter = document.getElementById("application-state-filter").value;
+  const records = cachedApplications.filter(record => {
+    const searchable = [record.job.title, record.job.company, record.job.location]
+      .filter(Boolean).join(" ").toLowerCase();
+    return (!query || searchable.includes(query)) && (!stateFilter || record.state === stateFilter);
+  });
+  if (!records.length) {
+    const message = cachedApplications.length
+      ? "No saved jobs match those filters."
+      : "No jobs yet. Add a posting above to start your pipeline.";
+    root.innerHTML = `<div class="empty-state">${message}</div>`;
+    return;
+  }
+  root.innerHTML = records.map(record => {
+    const ranking = cachedRankingById.get(record.id);
+    const score = ranking?.score ?? 0;
+    const decision = ranking?.decision || "incomplete";
+    return `
+      <article class="job-card">
+        <div class="job-card-top">
+          <div class="score-block"><strong>${score}%</strong><span>fit</span></div>
+          <div class="job-title">
+            <p class="eyebrow">${escapeHtml(record.job.company || "Company not extracted")}</p>
+            <h3>${escapeHtml(record.job.title || "Untitled posting")}</h3>
+            <p class="muted">${escapeHtml(record.job.location || "Location not extracted")}</p>
+          </div>
+          <div class="job-badges">
+            <span class="badge ${escapeHtml(decision)}">${escapeHtml(formatLabel(decision))}</span>
+            <span class="badge ${escapeHtml(record.state)}">${escapeHtml(formatLabel(record.state))}</span>
+            ${record.user_decision !== "pending" ? `<span class="badge ${escapeHtml(record.user_decision)}">you chose ${escapeHtml(record.user_decision)}</span>` : ""}
+          </div>
+        </div>
+        <div class="job-card-body">
+          <div class="job-meta">
+            <span>Source: ${escapeHtml(formatLabel(record.job.source))}</span>
+            <span>System: ${escapeHtml(formatLabel(record.job.ats))}</span>
+            <span>Route: ${escapeHtml(formatLabel(record.job.application_route))}</span>
+            ${record.job.salary ? `<span>Salary: ${escapeHtml(record.job.salary)}</span>` : ""}
+          </div>
+          <div class="job-actions">
+            <button type="button" onclick="showPreparation('${record.id}')">Prepare application</button>
+            <button type="button" class="secondary" onclick="tailorResume('${record.id}')">Tailor resume</button>
+            <button type="button" class="secondary" onclick="refreshPosting('${record.id}')">Refresh posting</button>
+            <a class="button ghost" href="${escapeHtml(record.job.source_url)}" target="_blank" rel="noreferrer">Open posting ↗</a>
+          </div>
+          <details class="route-panel">
+            <summary>Application link and workflow settings</summary>
+            <div class="route-content">
+              <div class="grid">
+                <label>Application route
+                  <select id="route-${record.id}">
+                    <option value="unknown" ${record.job.application_route === "unknown" ? "selected" : ""}>Not checked yet</option>
+                    <option value="linkedin_easy_apply" ${record.job.application_route === "linkedin_easy_apply" ? "selected" : ""}>LinkedIn Easy Apply</option>
+                    <option value="external_ats" ${record.job.application_route === "external_ats" ? "selected" : ""}>External company application</option>
+                  </select>
+                </label>
+                <label>External application URL
+                  <input id="external-url-${record.id}" type="url" value="${escapeHtml(record.job.external_application_url || "")}" />
+                </label>
+              </div>
+              <button type="button" class="secondary" onclick="updateRoute('${record.id}')">Save application link</button>
+            </div>
+          </details>
+          <div id="preparation-${record.id}"></div>
+          <div id="tailoring-${record.id}">
+            ${record.tailored_resume ? renderTailoring(record.id, record.tailored_resume) : ""}
+          </div>
+          <div class="card-footer">
+            <label>Workflow state
+              <select onchange="transition('${record.id}', this)">
+                ${stateOptions.map(state => `<option value="${state}" ${state === record.state ? "selected" : ""}>${formatLabel(state)}</option>`).join("")}
+              </select>
+            </label>
+            <button type="button" class="danger" onclick="deleteApplication('${record.id}')">Remove job</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderTailoring(applicationId, tailoring) {
+  const changedBullets = tailoring.changes.filter(change => change.kind === "reordered_bullet");
+  return `
+    <div class="panel">
+      <h4>Tailored resume ready for review</h4>
+      <p>
+        <span class="badge">${tailoring.page_count} page</span>
+        <span class="badge">${escapeHtml(tailoring.selected_resume_name)}</span>
+        <span class="badge">${tailoring.review_ready ? "review ready" : "blocked"}</span>
+      </p>
+      <p>
+        <a href="/api/applications/${applicationId}/tailored-resume">Download DOCX</a> ·
+        <a href="/api/applications/${applicationId}/tailored-resume/preview" target="_blank">
+          Open PDF preview
+        </a>
+      </p>
+      <p class="muted">
+        ${changedBullets.length} bullet position change(s); wording was not changed.
+      </p>
+      ${changedBullets.length ? `
+        <h5>Change audit</h5>
+        <ul>${changedBullets.map(change => `
+          <li>
+            ${escapeHtml(change.section)}: moved from ${change.previous_position}
+            to ${change.new_position} — ${escapeHtml(change.text)}
+          </li>
+        `).join("")}</ul>
+      ` : ""}
+    </div>
+  `;
+}
+
+async function tailorResume(id) {
+  const root = document.getElementById(`tailoring-${id}`);
+  root.innerHTML = '<p class="muted">Generating and checking the one-page resume…</p>';
+  try {
+    const result = await api(`/api/applications/${id}/tailor-resume`, {
+      method: "POST",
+      body: JSON.stringify({resume_asset_id: null})
+    });
+    root.innerHTML = renderTailoring(id, result);
+  } catch (error) {
+    root.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+async function updateRoute(id) {
+  const route = document.getElementById(`route-${id}`).value;
+  const externalUrl = document.getElementById(`external-url-${id}`).value || null;
+  try {
+    await api(`/api/applications/${id}/route`, {
+      method: "PUT",
+      body: JSON.stringify({
+        application_route: route,
+        external_application_url: externalUrl
+      })
+    });
+    await Promise.all([loadApplications(), loadReviewQueue()]);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function refreshPosting(id) {
+  try {
+    await api(`/api/applications/${id}/refresh`, {method: "POST"});
+    await Promise.all([loadApplications(), loadReviewQueue()]);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function deleteApplication(id) {
+  if (!window.confirm("Permanently remove this job and its saved application data?")) return;
+  try {
+    await api(`/api/applications/${id}`, {method: "DELETE"});
+    await Promise.all([loadApplications(), loadReviewQueue()]);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function showPreparation(id) {
+  const root = document.getElementById(`preparation-${id}`);
+  root.innerHTML = '<p class="muted">Preparing…</p>';
+  try {
+    const preparation = await api(`/api/applications/${id}/preparation`);
+    const fit = preparation.fit_analysis;
+    root.innerHTML = `
+      <div class="panel">
+        <h4>${escapeHtml(preparation.next_action)}</h4>
+        <p><span class="badge">${fit.score}% fit</span>
+        <span class="badge">${escapeHtml(fit.decision)}</span></p>
+        ${fit.hard_filter_failures.length ? `<h5>Hard-filter failures</h5>${renderList(fit.hard_filter_failures)}` : ""}
+        ${fit.matched_preferences.length ? `<h5>Matches</h5>${renderList(fit.matched_preferences)}` : ""}
+        ${fit.missing_information.length ? `<h5>Missing information</h5>${renderList(fit.missing_information)}` : ""}
+        ${fit.explanation.length ? `<h5>Notes</h5>${renderList(fit.explanation)}` : ""}
+        <h5>Preparation steps</h5>
+        ${renderList(preparation.preparation_steps)}
+        <p class="muted">
+          ${preparation.available_resume_ids.length} registered resume(s);
+          ${preparation.approved_answer_count} approved reusable answer(s).
+        </p>
+      </div>
+    `;
+  } catch (error) {
+    root.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+document.getElementById("preferences-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = document.getElementById("preferences-status");
+  status.textContent = "";
+  const selectedModes = Array.from(document.getElementById("workplace-modes").selectedOptions)
+    .map(option => option.value);
+  try {
+    await api("/api/preferences", {
+      method: "PUT",
+      body: JSON.stringify({
+        target_titles: splitList(document.getElementById("target-titles").value),
+        locations: splitList(document.getElementById("locations").value),
+        workplace_modes: selectedModes,
+        minimum_base_salary: Number(document.getElementById("minimum-salary").value) || null,
+        maximum_required_experience_years:
+          document.getElementById("maximum-experience").value === ""
+            ? null
+            : Number(document.getElementById("maximum-experience").value),
+        salary_currency: "USD",
+        employment_types: [],
+        include_keywords: splitList(document.getElementById("include-keywords").value),
+        exclude_keywords: splitList(document.getElementById("exclude-keywords").value),
+        maximum_posting_age_days: Number(document.getElementById("posting-age").value),
+        require_salary_disclosed: document.getElementById("require-salary").value === "true"
+      })
+    });
+    status.className = "success";
+    status.textContent = " Saved";
+    await Promise.all([loadApplications(), loadReviewQueue()]);
+  } catch (error) {
+    status.className = "error";
+    status.textContent = ` ${error.message}`;
+  }
+});
+
+document.getElementById("profile-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = document.getElementById("profile-status");
+  const value = id => document.getElementById(id).value.trim() || null;
+  try {
+    await api("/api/profile", {
+      method: "PUT",
+      body: JSON.stringify({
+        full_name: value("full-name"), preferred_name: value("preferred-name"),
+        email: value("email"), phone: value("phone"), city: value("city"),
+        region: value("region"), country: value("country"), postal_code: value("postal-code"),
+        linkedin_url: value("linkedin-url"), portfolio_url: value("portfolio-url"),
+        work_authorization: value("work-authorization"),
+        requires_sponsorship: nullableBoolean(document.getElementById("requires-sponsorship").value),
+        willing_to_relocate: nullableBoolean(document.getElementById("willing-to-relocate").value)
+      })
+    });
+    status.className = "success";
+    status.textContent = " Saved";
+  } catch (error) {
+    status.className = "error";
+    status.textContent = ` ${error.message}`;
+  }
+});
+
+document.getElementById("fact-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const errorNode = document.getElementById("fact-error");
+  errorNode.textContent = "";
+  try {
+    await api("/api/facts", {
+      method: "POST",
+      body: JSON.stringify({
+        category: document.getElementById("fact-category").value,
+        label: document.getElementById("fact-label").value,
+        value: document.getElementById("fact-value").value,
+        source: document.getElementById("fact-source").value
+      })
+    });
+    event.target.reset();
+    await loadFacts();
+  } catch (error) {
+    errorNode.textContent = error.message;
+  }
+});
+
+document.getElementById("answer-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const errorNode = document.getElementById("answer-error");
+  errorNode.textContent = "";
+  try {
+    await api("/api/approved-answers", {
+      method: "POST",
+      body: JSON.stringify({
+        question: document.getElementById("approved-question").value,
+        answer: document.getElementById("approved-answer").value,
+        source_fact_ids: splitList(document.getElementById("answer-fact-ids").value),
+        source_note: document.getElementById("answer-source-note").value,
+        sensitive: document.getElementById("answer-sensitive").checked
+      })
+    });
+    event.target.reset();
+    document.getElementById("answer-source-note").value = "User approved";
+    await loadApprovedAnswers();
+  } catch (error) {
+    errorNode.textContent = error.message;
+  }
+});
+
+document.getElementById("resume-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const errorNode = document.getElementById("resume-error");
+  errorNode.textContent = "";
+  try {
+    const result = await api("/api/resumes/ingest", {
+      method: "POST",
+      body: JSON.stringify({
+        name: document.getElementById("resume-name").value,
+        source_path: document.getElementById("resume-source-path").value,
+        notes: document.getElementById("resume-notes").value || null,
+        template_approved: document.getElementById("resume-template-approved").checked
+      })
+    });
+    event.target.reset();
+    if (result.warnings.length) {
+      errorNode.textContent = result.warnings.join(" ");
+    }
+    await Promise.all([loadFacts(), loadResumes()]);
+  } catch (error) {
+    errorNode.textContent = error.message;
+  }
+});
+
+document.getElementById("ingest-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const errorNode = document.getElementById("form-error");
+  errorNode.textContent = "";
+  try {
+    await api("/api/applications", {
+      method: "POST",
+      body: JSON.stringify({
+        url: document.getElementById("url").value,
+        page_text: document.getElementById("page-text").value || null,
+        application_route: document.getElementById("application-route").value,
+        external_application_url:
+          document.getElementById("external-application-url").value || null
+      })
+    });
+    event.target.reset();
+    await Promise.all([loadApplications(), loadReviewQueue()]);
+  } catch (error) {
+    errorNode.textContent = error.message;
+  }
+});
+
+Promise.all([
+  loadPreferences(), loadProfile(), loadFacts(), loadApprovedAnswers(), loadResumes(),
+  loadApplications(), loadReviewQueue()
+]).catch(error => console.error(error));
+</script>
+</body>
+</html>

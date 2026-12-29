@@ -1,0 +1,29 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+data/
+work/
+playwright/.auth/
+*.pyc
+.DS_Store
+
+# Python build artifacts
+*.egg-info/
+build/
+dist/
+
+# Additional virtual environments
+venv/
+env/
+job-agent-env/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Private applicant materials
+resumes/private/
+generated/
